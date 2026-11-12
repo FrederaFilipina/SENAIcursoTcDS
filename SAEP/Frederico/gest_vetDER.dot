@@ -1,0 +1,59 @@
+digraph DER {
+  graph [rankdir=LR, bgcolor="white", pad="0.3", nodesep="0.65", ranksep="0.9", fontname="Arial", label="VILA PET — DIAGRAMA ENTIDADE-RELACIONAMENTO", labelloc=t, fontsize=20];
+  node [shape=plain, fontname="Arial"];
+  edge [fontname="Arial", fontsize=10, color="#536b5a", penwidth=1.5, arrowsize=0.8];
+
+  usuarios [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#3478a8">
+      <TR><TD BGCOLOR="#dceefa"><B>USUARIOS</B></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>PK</B> id_usuario INT</TD></TR>
+      <TR><TD ALIGN="LEFT">nome VARCHAR(120)</TD></TR>
+      <TR><TD ALIGN="LEFT">login VARCHAR(60) UNIQUE</TD></TR>
+      <TR><TD ALIGN="LEFT">senha_hash VARCHAR(255)</TD></TR>
+      <TR><TD ALIGN="LEFT">perfil ENUM</TD></TR>
+      <TR><TD ALIGN="LEFT">ativo BOOLEAN</TD></TR>
+      <TR><TD ALIGN="LEFT">criado_em / atualizado_em</TD></TR>
+    </TABLE>>];
+
+  tutores [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#31845a">
+      <TR><TD BGCOLOR="#dff3e6"><B>TUTORES</B></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>PK</B> id_tutor INT</TD></TR>
+      <TR><TD ALIGN="LEFT">nome VARCHAR(150)</TD></TR>
+      <TR><TD ALIGN="LEFT">telefone VARCHAR(20)</TD></TR>
+      <TR><TD ALIGN="LEFT">email / endereco</TD></TR>
+      <TR><TD ALIGN="LEFT">cpf_criptografado VARBINARY</TD></TR>
+      <TR><TD ALIGN="LEFT">cpf_iv BINARY(12) / cpf_tag BINARY(16)</TD></TR>
+      <TR><TD ALIGN="LEFT">cpf_hash BINARY(32) UNIQUE</TD></TR>
+      <TR><TD ALIGN="LEFT">ativo BOOLEAN / timestamps</TD></TR>
+    </TABLE>>];
+
+  pets [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#8455a5">
+      <TR><TD BGCOLOR="#eee3f6"><B>PETS</B></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>PK</B> id_pet INT</TD></TR>
+      <TR><TD ALIGN="LEFT"><B>FK</B> id_tutor INT</TD></TR>
+      <TR><TD ALIGN="LEFT">nome VARCHAR(100)</TD></TR>
+      <TR><TD ALIGN="LEFT">especie / raca / sexo</TD></TR>
+      <TR><TD ALIGN="LEFT">data_nascimento / peso</TD></TR>
+      <TR><TD ALIGN="LEFT">observacoes / ativo</TD></TR>
+      <TR><TD ALIGN="LEFT">UNIQUE (id_pet, id_tutor)</TD></TR>
+    </TABLE>>];
+
+  agendamentos [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#b47b22">
+      <TR><TD BGCOLOR="#fff0d5"><B>AGENDAMENTOS</B></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>PK</B> id_agendamento INT</TD></TR>
+      <TR><TD ALIGN="LEFT"><B>FK</B> id_tutor INT</TD></TR>
+      <TR><TD ALIGN="LEFT"><B>FK</B> (id_pet, id_tutor) → PETS</TD></TR>
+      <TR><TD ALIGN="LEFT">data_hora DATETIME</TD></TR>
+      <TR><TD ALIGN="LEFT">tipo_consulta / descricao</TD></TR>
+      <TR><TD ALIGN="LEFT">status ENUM</TD></TR>
+      <TR><TD ALIGN="LEFT">criado_em / atualizado_em</TD></TR>
+    </TABLE>>];
+
+  tutores -> pets [label="1 : N\nFK id_tutor", dir=both, arrowtail=none, arrowhead=normal];
+  tutores -> agendamentos [label="1 : N\nFK id_tutor", dir=both, arrowtail=none, arrowhead=normal];
+  pets -> agendamentos [label="1 : N\nFK composta (id_pet, id_tutor)", dir=both, arrowtail=none, arrowhead=normal];
+  usuarios -> tutores [style=invis];
+}

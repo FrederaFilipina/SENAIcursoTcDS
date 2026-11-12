@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Helpdesk | Central de chamados</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+
+<body>
+    <div id="toast" role="status"></div>
+    <section id="login" class="login-wrap">
+        <form id="loginForm" class="login-card">
+            <div class="brand-mark">H</div>
+            <p class="eyebrow">CENTRAL DE SUPORTE</p>
+            <h1>Bem-vindo ao Helpdesk</h1>
+            <p class="muted">Entre para acompanhar suas solicitações.</p><label>E-mail<input name="email" type="email"
+                    required autocomplete="username" placeholder="voce@empresa.com"></label><label>Senha<input
+                    name="senha" type="password" required autocomplete="current-password"
+                    placeholder="Sua senha"></label><button class="primary full">Entrar</button>
+            <p class="hint">Acesso de demonstração: utilize um usuário cadastrado no banco de dados.</p>
+        </form>
+    </section>
+    <div id="app" class="hidden">
+        <aside class="sidebar">
+            <div class="brand"><span class="brand-mark small">H</span><span>helpdesk<small>SUPORTE &
+                        SERVIÇOS</small></span></div>
+            <nav><button data-view="home" class="nav active">⌂ <span>Visão geral</span></button><button
+                    data-view="tickets" class="nav">▤ <span>Meus chamados</span></button><button data-view="manage"
+                    id="manageNav" class="nav hidden">⚙ <span>Gestão técnica</span></button></nav>
+            <div class="side-bottom">
+                <div class="avatar" id="avatar">U</div>
+                <div class="user-meta"><b id="userName"></b><small id="userRole"></small></div><button id="logout"
+                    class="logout" title="Sair">↪</button>
+            </div>
+        </aside>
+        <main class="main">
+            <header>
+                <div>
+                    <p class="eyebrow" id="crumb">PAINEL</p>
+                    <h1 id="pageTitle">Visão geral</h1>
+                </div>
+                <div class="top-user"><span class="status-dot"></span><span id="topName"></span></div>
+            </header>
+            <section id="homeView" class="view">
+                <div class="welcome">
+                    <div>
+                        <p class="eyebrow light">CENTRAL DE ATENDIMENTO</p>
+                        <h2>Olá, <span id="welcomeName"></span> 👋</h2>
+                        <p>Acompanhe o andamento das solicitações de suporte.</p>
+                    </div><button class="primary" id="newFromHome">＋ Novo chamado</button>
+                </div>
+                <div class="stats">
+                    <article><span class="stat-icon open-icon">◷</span>
+                        <p>Chamados abertos</p><strong id="countOpen">0</strong>
+                    </article>
+                    <article><span class="stat-icon progress-icon">◌</span>
+                        <p>Em atendimento</p><strong id="countProgress">0</strong>
+                    </article>
+                    <article><span class="stat-icon done-icon">✓</span>
+                        <p>Finalizados</p><strong id="countDone">0</strong>
+                    </article>
+                </div>
+                <div class="panel">
+                    <div class="panel-head">
+                        <div>
+                            <h3>Chamados recentes</h3>
+                            <p class="muted">Últimas solicitações registradas</p>
+                        </div><button class="text-btn" data-view="tickets">Ver todos →</button>
+                    </div>
+                    <div id="recentList"></div>
+                </div>
+            </section>
+            <section id="ticketsView" class="view hidden">
+                <div class="toolbar">
+                    <div>
+                        <h3>Chamados</h3>
+                        <p class="muted">Consulte e acompanhe suas solicitações.</p>
+                    </div><button class="primary" id="newTicket">＋ Abrir chamado</button>
+                </div>
+                <form id="searchForm" class="search"><span>⌕</span><input name="busca"
+                        placeholder="Buscar por número ou assunto..."><button class="secondary">Buscar</button></form>
+                <div class="panel table-panel">
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>CHAMADO</th>
+                                    <th>ASSUNTO</th>
+                                    <th>CATEGORIA</th>
+                                    <th>PRIORIDADE</th>
+                                    <th>ABERTURA</th>
+                                    <th>STATUS</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="ticketRows"></tbody>
+                        </table>
+                    </div>
+                    <div id="emptyTickets" class="empty hidden">Nenhum chamado encontrado.</div>
+                </div>
+            </section>
+            <section id="manageView" class="view hidden">
+                <div class="toolbar">
+                    <div>
+                        <h3>Fila de atendimento</h3>
+                        <p class="muted">Chamados ordenados do mais antigo para o mais recente.</p>
+                    </div>
+                </div>
+                <div class="panel table-panel">
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>CHAMADO</th>
+                                    <th>ASSUNTO</th>
+                                    <th>SOLICITANTE</th>
+                                    <th>PRIORIDADE</th>
+                                    <th>ABERTURA</th>
+                                    <th>STATUS</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="manageRows"></tbody>
+                        </table>
+                    </div>
+                    <div id="emptyManage" class="empty hidden">Não há chamados para exibir.</div>
+                </div>
+                <div id="workPanel" class="panel hidden"></div>
+            </section>
+        </main>
+    </div>
+    <div id="modal" class="modal hidden">
+        <div class="modal-card">
+            <div class="modal-head">
+                <div>
+                    <p class="eyebrow">CENTRAL DE SUPORTE</p>
+                    <h2 id="modalTitle">Novo chamado</h2>
+                </div><button class="close" id="closeModal">×</button>
+            </div>
+            <form id="ticketForm"><input type="hidden" name="id"><label>Assunto<input name="assunto" required
+                        minlength="3" maxlength="150" placeholder="Resumo do problema"></label><label>Descrição<textarea
+                        name="descricao" required minlength="10" maxlength="2000" rows="4"
+                        placeholder="Descreva o que está acontecendo..."></textarea></label>
+                <div class="form-row"><label>Categoria<select name="categoria_id"
+                            required></select></label><label>Prioridade<select name="prioridade">
+                            <option>Baixa</option>
+                            <option selected>Média</option>
+                            <option>Alta</option>
+                        </select></label></div>
+                <div class="modal-actions"><button type="button" class="secondary"
+                        id="cancelModal">Cancelar</button><button class="primary">Salvar chamado</button></div>
+            </form>
+        </div>
+    </div>
+    <div id="detailModal" class="modal hidden">
+        <div class="modal-card wide">
+            <div class="modal-head">
+                <div>
+                    <p class="eyebrow">DETALHES DO CHAMADO</p>
+                    <h2 id="detailTitle"></h2>
+                </div><button class="close" id="closeDetail">×</button>
+            </div>
+            <div id="detailBody"></div>
+        </div>
+    </div>
+    <script src="/app.js"></script>
+</body>
+
+</html>
