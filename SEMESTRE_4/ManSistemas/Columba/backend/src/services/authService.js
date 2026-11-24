@@ -24,6 +24,19 @@ function gerarToken(usuario) {
 }
 
 export async function cadastrar(dados) {
+
+if (typeof dados.email === "string") {
+  dados.email = dados.email.trim().toLowerCase();
+}
+
+if (dados.cep !== undefined && dados.cep !== null) {
+  dados.cep = String(dados.cep).replace(/\D/g, "");
+
+  if (!/^\d{8}$/.test(dados.cep)) {
+    throw erro("O CEP deve conter exatamente 8 números.");
+  }
+}
+
   if (!dados.nome || !dados.username || !dados.email || !dados.senha) {
     throw erro("Nome, username, e-mail e senha são obrigatórios.");
   }

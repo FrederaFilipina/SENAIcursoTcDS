@@ -18,3 +18,45 @@ export async function desbloquear(id, alvo) {
   await pool.execute("DELETE FROM bloqueios WHERE id_bloqueador=? AND id_bloqueado=?",[id,alvo]);
   return { mensagem:"Usuário desbloqueado." };
 }
+
+
+export async function aceitar(usuarioId, amizadeId) {
+  const atualizado = await repo.atualizarStatus(
+    amizadeId,
+    usuarioId,
+    "ACEITA"
+  );
+
+  if (!atualizado) {
+    throw Object.assign(
+      new Error(
+        "Solicitação não encontrada, já respondida ou não destinada a você."
+      ),
+      { status: 404 }
+    );
+  }
+
+  return {
+    mensagem: "Solicitação de amizade aceita!",
+  };
+}
+
+export async function recusar(usuarioId, amizadeId) {
+  const excluido = await repo.excluirPendente(
+    amizadeId,
+    usuarioId
+  );
+
+  if (!excluido) {
+    throw Object.assign(
+      new Error(
+        "Solicitação não encontrada, já respondida ou não destinada a você."
+      ),
+      { status: 404 }
+    );
+  }
+
+  return {
+    mensagem: "Solicitação de amizade recusada.",
+  };
+}
