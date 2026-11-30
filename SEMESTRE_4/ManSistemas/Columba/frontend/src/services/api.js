@@ -27,6 +27,10 @@ export function erroApi(error) {
   );
 }
 
+export const cepService = {
+  consultar: (cep) => api.get(`/api/cep/${String(cep).replace(/\D/g, "")}`),
+};
+
 export const authService = {
   login: (dados) => api.post("/api/auth/login", dados),
   cadastro: (dados) => api.post("/api/auth/cadastro", dados),
@@ -51,20 +55,24 @@ export const cartaService = {
 
 export const aveService = {
   listar: () => api.get("/api/aves"),
+  listarParaDestinatario: (id) => api.get(`/api/aves/destinatario/${id}`),
 };
 
 
 export const amizadeService = {
   listar: () => api.get("/api/amizades"),
 
-  solicitar: (id_amigo) =>
-    api.post("/api/amizades", { id_amigo }),
+  solicitar: (username) =>
+    api.post("/api/amizades", { username }),
 
   aceitar: (id_amizade) =>
     api.patch(`/api/amizades/${id_amizade}/aceitar`),
 
   recusar: (id_amizade) =>
     api.delete(`/api/amizades/${id_amizade}/recusar`),
+
+  desfazer: (id_amizade) =>
+    api.delete(`/api/amizades/${id_amizade}`),
 
   bloquear: (id_usuario) =>
     api.post(`/api/amizades/${id_usuario}/bloquear`),
@@ -79,6 +87,7 @@ export const notificacaoService = {
   marcarLida: (id) =>
     api.patch(`/api/notificacoes/${id}/lida`),
 };
+
 
 export default api;
 

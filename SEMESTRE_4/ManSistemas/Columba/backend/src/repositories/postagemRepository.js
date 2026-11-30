@@ -6,7 +6,18 @@ export async function acompanhar(idCarta, usuarioId) {
   return r[0] || null;
 }
 export async function entregarVencidas() {
-  const [r] = await pool.execute(`UPDATE postagens SET status='ENTREGUE', data_entrega=NOW()
-    WHERE status='EM_VIAGEM' AND previsao_entrega <= NOW()`);
+  const [r] = await pool.execute(`UPDATE postagens SET status='ENTREGUE', data_entrega=UTC_TIMESTAMP()
+    WHERE status='EM_VIAGEM' AND previsao_entrega <= UTC_TIMESTAMP()`);
+  return r.affectedRows;
+}
+
+export async function entregarVencidasDoUsuario(usuarioId) {
+  const [r] = await pool.execute(`UPDATE postagens p
+    JOIN cartas c ON c.id_carta = p.id_carta
+    SET p.status = 'ENTREGUE', p.data_entrega = UTC_TIMESTAMP()
+    WHERE p.status = 'EM_VIAGEM'
+      AND p.previsao_entrega <= UTC_TIMESTAMP()
+      AND (c.id_remetente = ? OR c.id_destinatario = ?)`,
+    [usuarioId, usuarioId]);
   return r.affectedRows;
 }

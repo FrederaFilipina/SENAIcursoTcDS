@@ -54,14 +54,18 @@ function AppRoutes() {
   const navigate = useNavigate();
 
   function entrar(dados) {
+    const usuarioSessao = {
+      ...dados.usuario,
+      deve_trocar_senha: Boolean(dados.deve_trocar_senha),
+    };
     sessionStorage.setItem("columba_token", dados.token);
     sessionStorage.setItem(
       "columba_usuario",
-      JSON.stringify(dados.usuario)
+      JSON.stringify(usuarioSessao)
     );
 
     setToken(dados.token);
-    setUsuario(dados.usuario);
+    setUsuario(usuarioSessao);
 
     if (dados.deve_trocar_senha) {
       navigate("/alterar-senha", { replace: true });
@@ -88,6 +92,7 @@ function AppRoutes() {
   }
 
   const autenticado = Boolean(token);
+  const deveTrocarSenha = Boolean(usuario?.deve_trocar_senha);
 
   return (
     <Routes>
@@ -120,9 +125,9 @@ function AppRoutes() {
 
       <Route
         element={
-          autenticado
+          autenticado && !deveTrocarSenha
             ? <Estrutura usuario={usuario} sair={sair} />
-            : <Navigate to="/login" replace />
+            : <Navigate to={autenticado ? "/alterar-senha" : "/login"} replace />
         }
       >
         <Route path="/" element={<Dashboard usuario={usuario} />} />
@@ -143,7 +148,7 @@ function AppRoutes() {
 
       <Route
         path="*"
-        element={<Navigate to={autenticado ? "/" : "/login"} replace />}
+        element={<Navigate to={autenticado ? (deveTrocarSenha ? "/alterar-senha" : "/") : "/login"} replace />}
       />
     </Routes>
   );

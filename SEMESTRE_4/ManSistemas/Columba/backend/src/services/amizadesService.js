@@ -1,6 +1,21 @@
 import { pool } from "../config/database.js";
 import * as repo from "../repositories/amizadesRepository.js";
 export const listar = id => repo.listar(id);
+export async function solicitarPorUsername(id, usernameInformado) {
+  const username = String(usernameInformado || "").trim().replace(/^@/, "");
+  if (!username || username.length > 50) {
+    throw Object.assign(new Error("Informe um nome de usuário válido."), { status: 400 });
+  }
+  const [usuarios] = await pool.execute(
+    "SELECT id_usuario FROM usuarios WHERE LOWER(username) = LOWER(?) LIMIT 1",
+    [username]
+  );
+  if (!usuarios.length) {
+    throw Object.assign(new Error("Nome de usuário não encontrado."), { status: 404 });
+  }
+  return solicitar(id, usuarios[0].id_usuario);
+}
+
 export async function solicitar(id, amigo) {
   if (!amigo || Number(amigo)===Number(id)) throw Object.assign(new Error("Informe outro usuário para adicionar."),{status:400});
   const [u] = await pool.execute("SELECT id_usuario FROM usuarios WHERE id_usuario=?",[amigo]);
@@ -59,4 +74,15 @@ export async function recusar(usuarioId, amizadeId) {
   return {
     mensagem: "Solicitação de amizade recusada.",
   };
+}
+
+export async function desfazer(usuarioId, amizadeId) {
+  const excluida = await repo.excluirConfirmada(amizadeId, usuarioId);
+  if (!excluida) {
+    throw Object.assign(
+      new Error("Amizade não encontrada ou já desfeita."),
+      { status: 404 }
+    );
+  }
+  return { mensagem: "Amizade desfeita." };
 }

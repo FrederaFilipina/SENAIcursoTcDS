@@ -7,10 +7,9 @@ export const listar = asyncHandler(async (req, res) => {
 });
 
 export const solicitar = asyncHandler(async (req, res) => {
-  const id_amizade = await service.solicitar(
-    req.usuario.id,
-    req.body.id_amigo
-  );
+  const id_amizade = req.body.username !== undefined
+    ? await service.solicitarPorUsername(req.usuario.id, req.body.username)
+    : await service.solicitar(req.usuario.id, req.body.id_amigo);
 
   res.status(201).json({ id_amizade });
 });
@@ -31,6 +30,10 @@ export const recusar = asyncHandler(async (req, res) => {
   );
 
   res.json(resultado);
+});
+
+export const desfazer = asyncHandler(async (req, res) => {
+  res.json(await service.desfazer(req.usuario.id, req.params.id));
 });
 
 export const bloquear = asyncHandler(async (req, res) => {

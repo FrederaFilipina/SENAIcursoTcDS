@@ -1,8 +1,8 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Bird, ScrollText } from "lucide-react";
-import { authService, erroApi } from "../services/api";
+import { authService, cepService, erroApi } from "../services/api";
 
 const inicial = {
   nome: "",
@@ -32,6 +32,7 @@ export default function Cadastro() {
   const [form, setForm] = useState(inicial);
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
+  const [consultandoCep, setConsultandoCep] = useState(false);
   const navigate = useNavigate();
 
   function alterar(e) {
@@ -52,6 +53,21 @@ export default function Cadastro() {
       [name]: novoValor,
     }));
   }
+
+  useEffect(() => {
+    const cep = form.cep.replace(/\D/g, "");
+    if (cep.length !== 8) return;
+    let ativo = true;
+    setConsultandoCep(true);
+    cepService.consultar(cep)
+      .then(({ data }) => {
+        if (!ativo) return;
+        setForm(anterior => ({ ...anterior, ...data, cep: formatarCep(data.cep || cep) }));
+      })
+      .catch(error => { if (ativo) setErro(erroApi(error)); })
+      .finally(() => { if (ativo) setConsultandoCep(false); });
+    return () => { ativo = false; };
+  }, [form.cep]);
 
   async function cadastrar(e) {
     e.preventDefault();
@@ -184,7 +200,7 @@ export default function Cadastro() {
                 required
               />
               <small className="form-hint">
-                Máximo de 8 números.
+                {consultandoCep ? "Consultando CEP..." : "Ao informar os 8 números, o endereço será preenchido automaticamente."}
               </small>
             </div>
 
@@ -203,6 +219,8 @@ export default function Cadastro() {
                   name={campo}
                   value={form[campo]}
                   onChange={alterar}
+                  readOnly={campo === "estado"}
+                  maxLength={campo === "estado" ? 2 : undefined}
                   required={["rua", "cidade", "estado"].includes(campo)}
                 />
               </div>

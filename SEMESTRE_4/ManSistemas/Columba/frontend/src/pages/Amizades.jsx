@@ -10,6 +10,7 @@ import {
   X,
   Clock,
   Feather,
+  UserMinus,
 } from "lucide-react";
 
 import { amizadeService, erroApi } from "../services/api";
@@ -54,17 +55,17 @@ export default function Amizades() {
     setErro("");
     setMensagem("");
 
-    const id = Number(idAmigo);
+    const username = idAmigo.trim().replace(/^@/, "");
 
-    if (!Number.isInteger(id) || id <= 0) {
-      setErro("Informe um ID de usuário válido.");
+    if (!username || username.length > 50) {
+      setErro("Informe o nome de usuário da pessoa.");
       return;
     }
 
     setProcessando("solicitar");
 
     try {
-      await amizadeService.solicitar(id);
+      await amizadeService.solicitar(username);
 
       setMensagem("Solicitação de amizade enviada!");
       setIdAmigo("");
@@ -134,6 +135,26 @@ export default function Amizades() {
     }
   }
 
+  async function desfazerAmizade(amigo) {
+    const confirmar = window.confirm(
+      `Deseja desfazer a amizade com ${amigo.nome || "este usuário"}?`
+    );
+    if (!confirmar) return;
+
+    setErro("");
+    setMensagem("");
+    setProcessando(`desfazer-${amigo.id_amizade}`);
+    try {
+      const { data } = await amizadeService.desfazer(amigo.id_amizade);
+      setMensagem(data?.mensagem || "Amizade desfeita.");
+      await carregar();
+    } catch (error) {
+      setErro(erroApi(error));
+    } finally {
+      setProcessando(null);
+    }
+  }
+
   // Separar amizades por status
   const recebidas = amizades.filter(
     (amizade) =>
@@ -154,7 +175,7 @@ export default function Amizades() {
   );
 
   return (
-    <div className="page-container">
+    <div className="page-container amizades-page">
       {/* TÍTULO */}
       <div className="page-title">
         <Users size={34} />
@@ -187,24 +208,21 @@ export default function Amizades() {
           Adicionar amigo
         </h2>
 
-        <p>
-          Informe o ID de um viajante para enviar uma
-          solicitação de amizade.
-        </p>
+        <p>Informe o nome de usuário da pessoa que deseja adicionar.</p>
 
         <form
           onSubmit={solicitar}
           className="inline-form"
         >
           <input
-            type="number"
-            min="1"
-            step="1"
-            placeholder="ID do usuário"
+            aria-label="Nome de usuário"
+            type="text"
+            autoCapitalize="none"
+            autoComplete="off"
+            maxLength={50}
+            placeholder="@nomeusuario"
             value={idAmigo}
-            onChange={(e) =>
-              setIdAmigo(e.target.value)
-            }
+            onChange={(e) => setIdAmigo(e.target.value)}
             required
           />
 
@@ -416,6 +434,15 @@ export default function Amizades() {
         >
           <ShieldBan size={16} />
           Bloquear
+        </button>
+        <button
+          type="button"
+          className="btn-outline"
+          disabled={processando !== null}
+          onClick={() => desfazerAmizade(amigo)}
+        >
+          <UserMinus size={16} />
+          Desfazer amizade
         </button>
       </div>
 

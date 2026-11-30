@@ -63,3 +63,14 @@ export async function excluirPendente(id, usuario) {
 
   return resultado.affectedRows;
 }
+
+export async function excluirConfirmada(idAmizade, usuarioId) {
+  const [resultado] = await pool.execute(
+    `DELETE FROM amizades
+     WHERE id_amizade = ?
+       AND (id_usuario = ? OR id_amigo = ?)
+       AND status = 'ACEITA'`,
+    [idAmizade, usuarioId, usuarioId]
+  );
+  return resultado.affectedRows > 0;
+}

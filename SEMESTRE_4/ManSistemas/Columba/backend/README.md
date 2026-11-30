@@ -1,13 +1,12 @@
 # Backend Columba
 
 ## Instalação
-1. Para uma instalação nova, execute `database/columa.sql`.
-2. Para uma base criada com a versão anterior, faça backup e execute uma única vez `database/migration_pendencias.sql`.
+1. Para uma instalação nova, execute `database/columa.sql`. **Atenção:** o script começa com `DROP DATABASE IF EXISTS columba`; ele apaga a base anterior e recria tudo. Faça backup antes de executar.
+2. O script cria todas as tabelas e popula os estados e as aves migratórias; para dados antigos, não execute diretamente sem planejar uma migração e preservar os dados.
 3. Copie `.env.example` para `.env` e preencha as credenciais.
 4. Instale dependências com `npm install`.
 5. Inicie com `npm run dev`.
 
-**Não execute a migration sobre uma base recém-criada pelo `columa.sql` atualizado**, pois ela já contém as novas colunas, tabelas e chaves estrangeiras.
 
 ## Recuperação e alteração de senha
 - `POST /api/auth/recuperar-senha` recebe `{ "email": "..." }`.
@@ -20,19 +19,20 @@
 
 A senha normal e a nova senha devem ter pelo menos 12 caracteres, uma letra maiúscula, um número e um caractere especial.
 
-## Denúncias e bloqueios
-`bloqueios` continua sendo a relação de bloqueio entre usuários. Denúncias são armazenadas separadamente em `denuncias`.
-
-Rotas (todas exigem JWT):
-- `POST /api/denuncias` — cria denúncia; corpo: `{ "id_usuario_denunciado": 12, "motivo": "Assédio", "descricao": "..." }`.
-- `GET /api/denuncias/minhas` — lista denúncias enviadas pelo usuário autenticado.
-- `GET /api/denuncias` — ADMIN; lista todas as denúncias.
-- `PATCH /api/denuncias/:id/status` — ADMIN; corpo: `{ "status": "EM_ANALISE", "observacao_admin": "..." }`.
-
-Status permitidos: `PENDENTE`, `EM_ANALISE`, `RESOLVIDA` e `ARQUIVADA`.
 
 ## Exclusão de usuários
-As FKs de cartas, postagens, amizades, notificações, bloqueios, denúncias e controle de login utilizam `ON DELETE CASCADE` ou `ON DELETE SET NULL` para o administrador responsável pela análise. Excluir um usuário remove os dados dependentes, inclusive cartas e postagens relacionadas. Essa operação é definitiva e não possui recuperação; confirme a intenção antes de disponibilizá-la na interface.
+As FKs de cartas, postagens, amizades, notificações, bloqueios e controle de login definem como os registros relacionados são tratados na exclusão de um usuário. Excluir um usuário remove os dados dependentes, inclusive cartas e postagens relacionadas. Essa operação é definitiva e não possui recuperação; confirme a intenção antes de disponibilizá-la na interface.
+
+## Estados, aves migratórias e seleção para cartas
+- `estados` contém as 27 Unidades Federativas; o campo `usuarios.estado` guarda somente a sigla de duas letras (ex.: `SC`).
+- `aves_estados` relaciona cada ave aos estados de ocorrência informados na tabela de referência do projeto.
+- `GET /api/aves/destinatario/:id_usuario` lista somente aves com ocorrência cadastrada no estado do destinatário.
+- A mesma regra é validada novamente no backend durante `POST /api/cartas`, portanto não depende apenas do filtro visual do frontend.
+- Resistência e orientação usam a escala do anexo: 2 = Média, 3 = Alta e 4 = Muito alta. O valor 1 fica reservado para baixa. São estimativas de simulação.
+
+## Consulta de CEP
+- `GET /api/cep/:cep` consulta o ViaCEP e retorna `rua`, `bairro`, `cidade` e `estado` (sigla da UF).
+- O formulário mantém o rótulo **Estado**, mas preenche o valor com a sigla retornada, como `SC`.
 
 ## Aves e chat
 Não foi implementado chat em tempo real. As variações de aves são representadas pelos registros cadastrados na tabela `aves`; o backend mantém a consulta e a administração desses registros.
@@ -42,8 +42,8 @@ No cadastro e na alteração do endereço, `geolocalizacaoService.js` consulta o
 
 ## Estimativa de tempo
 A velocidade da tabela `aves` é interpretada em km/h. Como o questionário e o SQL não definem uma fórmula quantitativa para resistência e orientação, foi adotada uma regra inicial:
-- fator de resistência = `0.70 + resistencia * 0.003`;
-- fator de orientação = `0.85 + orientacao * 0.0015`;
+- fator de resistência: classificação 1 = `0.80`, 2 = `0.88`, 3 = `0.94`, 4 = `1.00`;
+- fator de orientação: classificação 1 = `0.85`, 2 = `0.90`, 3 = `0.95`, 4 = `1.00`;
 - velocidade efetiva = `velocidade * fator_resistencia * fator_orientacao`;
 - minutos = `ceil(distancia_km / velocidade_efetiva * 60)`, mínimo de 1 minuto.
 
@@ -66,7 +66,6 @@ UPDATE usuarios SET tipo='ADMIN' WHERE email='seu-email@exemplo.com';
 - `GET /api/postagens/:id/acompanhar`
 - `GET/POST /api/amizades`; `POST /api/amizades/:id/bloquear`; `DELETE /api/amizades/:id/bloquear`
 - `GET /api/notificacoes`; `PATCH /api/notificacoes/:id/lida`
-- `POST /api/denuncias`; `GET /api/denuncias/minhas`; `GET/PATCH /api/denuncias` (ADMIN conforme rota)
 - `POST /api/postagens/processar-entregas` (ADMIN; também executado automaticamente pelo servidor)
 
 Todas as rotas privadas exigem `Authorization: Bearer <token>`.

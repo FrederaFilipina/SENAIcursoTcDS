@@ -1702,6 +1702,28 @@ padding: 14px;
   }
 }
 
+/* Ordem das áreas na página de amizades: adicionar, amigos e solicitações. */
+.amizades-page {
+  display: flex;
+  flex-direction: column;
+}
+
+.amizades-page > section:nth-of-type(1) {
+  order: 1;
+}
+
+.amizades-page > section:nth-of-type(4) {
+  order: 2;
+}
+
+.amizades-page > section:nth-of-type(2) {
+  order: 3;
+}
+
+.amizades-page > section:nth-of-type(3) {
+  order: 4;
+}
+
 @media (max-width: 520px) {
   .columba-header-inner {
     padding: 10px 12px;
@@ -1747,4 +1769,118 @@ padding: 14px;
   border-bottom: 1px solid #b99050;
   font-size: 13px;
 }
+}
+
+
+/* Solicitações de amizade */
+.solicitacoes-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.solicitacao-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 16px 18px;
+  border: 1px solid rgba(181, 139, 75, .7);
+  border-radius: 6px;
+  background: rgba(255, 248, 222, .58);
+}
+
+.solicitacao-usuario {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+
+.solicitacao-usuario .friend-avatar {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  margin: 0;
+  font-size: 21px;
+}
+
+.solicitacao-usuario h3 {
+  margin-bottom: 3px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 17px;
+}
+
+.solicitacao-usuario p,
+.solicitacao-usuario small {
+  color: #755936;
+  overflow-wrap: anywhere;
+}
+
+.solicitacao-acoes {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 9px;
+  flex-shrink: 0;
+}
+
+.solicitacao-acoes button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 9px 14px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  font-size: 15px;
+  font-weight: 700;
+  transition: background-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+
+.solicitacao-acoes button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(54, 35, 15, .16);
+}
+
+.solicitacao-acoes button:disabled {
+  opacity: .58;
+  cursor: not-allowed;
+}
+
+.solicitacao-acoes .btn-aceitar {
+  color: #f8f3e6;
+  border-color: #284b32;
+  background: #345c3d;
+}
+
+.solicitacao-acoes .btn-aceitar:hover:not(:disabled) {
+  background: #254a30;
+}
+
+.solicitacao-acoes .btn-recusar {
+  color: #fff8f4;
+  border-color: #7e3025;
+  background: #964334;
+}
+
+.solicitacao-acoes .btn-recusar:hover:not(:disabled) {
+  background: #7c3025;
+}
+
+@media (max-width: 650px) {
+  .solicitacao-item {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .solicitacao-acoes {
+    justify-content: stretch;
+  }
+
+  .solicitacao-acoes button {
+    flex: 1 1 130px;
+  }
 }

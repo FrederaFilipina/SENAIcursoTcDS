@@ -5,6 +5,7 @@ import {
   usuarioService,
   authService,
   erroApi,
+  cepService,
 } from "../services/api";
 
 const campos = [
@@ -30,6 +31,7 @@ export default function Perfil({
   const [erro, setErro] = useState("");
   const [mensagem, setMensagem] = useState("");
   const [carregando, setCarregando] = useState(true);
+  const [consultandoCep, setConsultandoCep] = useState(false);
 
   useEffect(() => {
     if (modoSenha) {
@@ -42,6 +44,18 @@ export default function Perfil({
       .catch(error => setErro(erroApi(error)))
       .finally(() => setCarregando(false));
   }, [modoSenha]);
+
+  useEffect(() => {
+    const cep = String(form.cep || "").replace(/\D/g, "");
+    if (cep.length !== 8) return;
+    let ativo = true;
+    setConsultandoCep(true);
+    cepService.consultar(cep)
+      .then(({ data }) => { if (ativo) setForm(anterior => ({ ...anterior, ...data, numero: anterior.numero || "" })); })
+      .catch(error => { if (ativo) setErro(erroApi(error)); })
+      .finally(() => { if (ativo) setConsultandoCep(false); });
+    return () => { ativo = false; };
+  }, [form.cep]);
 
   function alterar(e) {
     setForm({
@@ -103,6 +117,7 @@ export default function Perfil({
               <p>Carregando perfil...</p>
             ) : (
               <form onSubmit={salvar} className="medieval-form">
+                {consultandoCep && <p className="form-hint">Consultando CEP...</p>}
                 <div className="form-grid">
                   {campos.map(([campo, titulo]) => (
                     <div key={campo}>
@@ -112,6 +127,8 @@ export default function Perfil({
                         type={campo === "email" ? "email" : "text"}
                         value={form[campo] ?? ""}
                         onChange={alterar}
+                        readOnly={campo === "estado"}
+                        maxLength={campo === "estado" ? 2 : undefined}
                       />
                     </div>
                   ))}

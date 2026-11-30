@@ -15,6 +15,7 @@ router.post("/", c.solicitar);
 
 router.patch("/:id/aceitar", c.aceitar);
 router.delete("/:id/recusar", c.recusar);
+router.delete("/:id", c.desfazer);
 
 router.post("/:id/bloquear", c.bloquear);
 router.delete("/:id/bloquear", c.desbloquear);

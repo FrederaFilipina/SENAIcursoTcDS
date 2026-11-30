@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Inbox, RefreshCw } from "lucide-react";
 import CartaCard from "../components/CartaCard";
 import { cartaService, erroApi } from "../services/api";
@@ -9,23 +9,25 @@ export default function CaixaEntrada() {
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(true);
 
-  async function carregar() {
-    setCarregando(true);
+  const carregar = useCallback(async (mostrarCarregando = false) => {
+    if (mostrarCarregando) setCarregando(true);
     setErro("");
 
     try {
       const { data } = await cartaService.listar("recebidas");
-      setCartas(data);
+      setCartas(Array.isArray(data) ? data : []);
     } catch (error) {
       setErro(erroApi(error));
     } finally {
       setCarregando(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
-    carregar();
-  }, []);
+    carregar(true);
+    const intervalo = setInterval(() => carregar(), 15000);
+    return () => clearInterval(intervalo);
+  }, [carregar]);
 
   return (
     <div className="page-container">
@@ -40,7 +42,7 @@ export default function CaixaEntrada() {
       <section className="panel parchment">
         <div className="panel-header">
           <h2>Cartas recebidas</h2>
-          <button className="btn-outline" onClick={carregar}>
+          <button className="btn-outline" onClick={() => carregar(true)}>
             <RefreshCw size={17} /> Atualizar
           </button>
         </div>
